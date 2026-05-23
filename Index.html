@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A9E6E">
+<title>Kasbon OB</title>
+<style>
+/* ─── VARIABLES ───────────────────────────── */
+:root{
+  --p:#0A9E6E; --pd:#077A54; --pdd:#055A3E; --pl:#E6F6F0; --pm:#B2E4D1;
+  --danger:#DC2626; --dl:#FEF2F2; --dm:#FECACA;
+  --warn:#D97706; --wl:#FFFBEB; --wm:#FDE68A;
+  --text:#111827; --t2:#6B7280; --t3:#9CA3AF;
+  --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.13);
+  --bg:#F0F4F8; --card:#fff;
+  --r:18px; --rs:10px;
+  --sh:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.07);
+  --sh2:0 2px 8px rgba(0,0,0,0.10),0 8px 32px rgba(0,0,0,0.09);
+  --hh:64px; --nh:68px;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+#app{height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;max-width:430px;margin:0 auto;background:var(--bg)}
+
+/* ─── LOADING ─────────────────────────────── */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:var(--t2)}
+.spinner{width:30px;height:30px;border:3px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── HEADER ──────────────────────────────── */
+.header{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:100;
+  background:linear-gradient(135deg, #0A9E6E 0%, #077A54 100%);
+  padding-top:var(--st);
+}
+.header-inner{height:var(--hh);display:flex;align-items:center;padding:0 16px;gap:12px}
+.header-logo{
+  width:38px;height:38px;background:rgba(255,255,255,0.2);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;backdrop-filter:blur(4px)
+}
+.header-title h1{font-size:18px;font-weight:800;color:#fff;letter-spacing:-0.4px}
+.header-title p{font-size:12px;color:rgba(255,255,255,0.7);margin-top:1px}
+.header-title{flex:1}
+.btn-add{
+  height:38px;padding:0 16px;
+  background:rgba(255,255,255,0.2);color:#fff;
+  border:1.5px solid rgba(255,255,255,0.35);border-radius:19px;
+  font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:6px;flex-shrink:0;
+  backdrop-filter:blur(4px);-webkit-appearance:none
+}
+.btn-add:active{opacity:.8;transform:scale(.97)}
+
+/* ─── CONTENT ─────────────────────────────── */
+.content{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-top:calc(var(--hh) + var(--st));
+  padding-bottom:calc(var(--nh) + var(--sb))
+}
+.content-pad{padding:18px 16px}
+
+/* ─── OFFLINE BANNER ──────────────────────── */
+.offline-banner{
+  background:linear-gradient(135deg,#FFFBEB,#FEF3C7);
+  border-bottom:1px solid var(--wm);
+  padding:10px 16px;font-size:12.5px;color:#92400E;
+  display:flex;align-items:center;gap:8px
+}
+
+/* ─── BOTTOM NAV ──────────────────────────── */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:100;
+  background:var(--card);border-top:1px solid var(--border);
+  padding-bottom:var(--sb)
+}
+.bottom-nav-inner{height:var(--nh);display:flex}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;border:none;background:none;
+  font-family:inherit;position:relative;padding:6px 4px;min-height:68px;
+  -webkit-appearance:none
+}
+.nav-emoji{font-size:22px;line-height:1;filter:grayscale(1) opacity(.45);transition:filter .15s,transform .15s}
+.nav-label{font-size:11px;color:var(--t3);font-weight:500;transition:color .15s}
+.nav-item.active .nav-emoji{filter:none;transform:scale(1.1)}
+.nav-item.active .nav-label{color:var(--p);font-weight:700}
+.nav-badge{
+  position:absolute;top:6px;right:calc(50% - 20px);
+  background:var(--danger);color:#fff;font-size:10px;font-weight:800;
+  border-radius:8px;padding:1px 5px;min-width:17px;text-align:center;line-height:15px
+}
+
+/* ─── SECTION TITLE ───────────────────────── */
+.stitle{font-size:13px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin:0 0 10px}
+
+/* ─── METRIC CARDS ────────────────────────── */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.metric-card{
+  background:var(--card);border-radius:var(--r);padding:16px;
+  box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px
+}
+.metric-icon{font-size:26px;line-height:1}
+.metric-label{font-size:12px;color:var(--t2);font-weight:500;line-height:1.3}
+.metric-value{font-size:20px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.metric-value.small{font-size:16px}
+
+/* ─── ALERT BANNER ────────────────────────── */
+.alert{
+  background:linear-gradient(135deg,#FFFBEB,#FEF3C7);
+  border:1px solid var(--wm);border-radius:var(--r);
+  padding:14px;margin-bottom:18px;display:flex;gap:12px
+}
+.alert-icon{font-size:24px;flex-shrink:0;margin-top:1px}
+.alert-title{font-size:14px;font-weight:700;color:#92400E;margin-bottom:3px}
+.alert-sub{font-size:12px;color:#B45309}
+
+/* ─── KASBON CARD ─────────────────────────── */
+.kasbon-list{display:flex;flex-direction:column;gap:12px}
+.kasbon-card{
+  background:var(--card);border-radius:var(--r);padding:16px;
+  box-shadow:var(--sh);cursor:pointer;transition:transform .12s,box-shadow .12s;
+  -webkit-user-select:none;user-select:none
+}
+.kasbon-card:active{transform:scale(.98);box-shadow:var(--sh2)}
+.kc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px}
+.kc-left{display:flex;align-items:center;gap:10px}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.av-md{width:44px;height:44px;font-size:16px}
+.av-sm{width:34px;height:34px;font-size:12px}
+.av-lg{width:56px;height:56px;font-size:20px}
+.kc-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.kc-sub{font-size:12px;color:var(--t2)}
+.kc-sisa{font-size:17px;font-weight:800;color:var(--danger);letter-spacing:-.4px}
+.kc-sisa-lbl{font-size:11px;color:var(--t3);text-align:right;margin-top:2px}
+.progress-wrap{margin-bottom:10px}
+.progress-track{height:8px;background:#E5E7EB;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--p),#0DD98A);transition:width .5s ease}
+.kc-bottom{display:flex;align-items:center;justify-content:space-between}
+.kc-pct{font-size:12px;color:var(--t2);font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.badge-green{background:var(--pl);color:var(--pd)}
+.badge-warn{background:var(--wl);color:var(--warn)}
+.badge-red{background:var(--dl);color:var(--danger)}
+.btn-proses{
+  height:36px;padding:0 16px;
+  background:linear-gradient(135deg,var(--p),var(--pd));
+  color:#fff;border:none;border-radius:18px;
+  font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none
+}
+.btn-proses:active{opacity:.85}
+
+/* ─── SEARCH ──────────────────────────────── */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.search-input{
+  width:100%;height:46px;border:1.5px solid var(--border2);border-radius:23px;
+  padding:0 16px 0 42px;font-size:15px;font-family:inherit;
+  background:var(--card);color:var(--text);outline:none;-webkit-appearance:none
+}
+.search-input:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+
+/* ─── FILTER BTNS ─────────────────────────── */
+.filter-row{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{
+  height:34px;padding:0 14px;background:var(--card);
+  border:1.5px solid var(--border2);border-radius:17px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  white-space:nowrap;color:var(--t2);flex-shrink:0;-webkit-appearance:none
+}
+.filter-btn.active{background:var(--p);border-color:var(--p);color:#fff}
+.filter-btn:active{opacity:.8}
+
+/* ─── EMPTY STATE ─────────────────────────── */
+.empty-state{text-align:center;padding:52px 24px}
+.empty-emoji{font-size:56px;display:block;margin-bottom:14px;opacity:.5}
+.empty-state h3{font-size:17px;font-weight:700;color:var(--t2);margin-bottom:6px}
+.empty-state p{font-size:14px;color:var(--t3);line-height:1.5}
+
+/* ─── LAPORAN ─────────────────────────────── */
+.month-picker{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border-radius:var(--r);padding:16px;
+  box-shadow:var(--sh);margin-bottom:18px
+}
+.month-picker input[type=month]{
+  flex:1;border:none;font-size:15px;font-family:inherit;
+  background:none;color:var(--text);font-weight:600;outline:none;cursor:pointer
+}
+.trx-list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:16px}
+.trx-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.trx-item:last-child{border-bottom:none}
+.trx-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.trx-date{font-size:12px;color:var(--t2)}
+.trx-amount{font-size:15px;font-weight:800;color:var(--p)}
+.trx-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#F8FAFB;border-top:1.5px solid var(--border)}
+.trx-total-lbl{font-size:14px;font-weight:700}
+.trx-total-val{font-size:17px;font-weight:800;color:var(--p)}
+
+/* ─── ARSIP ───────────────────────────────── */
+.arsip-card{
+  background:var(--card);border-radius:var(--r);padding:16px;
+  box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.arsip-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.arsip-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.arsip-sub{font-size:12px;color:var(--t2)}
+.btn-icon{
+  width:40px;height:40px;border:1.5px solid var(--border2);
+  border-radius:11px;background:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:18px;-webkit-appearance:none
+}
+.btn-icon:active{background:#F3F4F6}
+
+/* ─── PANEL ───────────────────────────────── */
+.panel{
+  position:fixed;top:0;left:50%;
+  transform:translateX(calc(-50% + 100%));
+  width:100%;max-width:430px;height:100dvh;
+  z-index:200;display:flex;flex-direction:column;background:var(--bg);
+  transition:transform .3s cubic-bezier(.32,.72,0,1)
+}
+.panel.open{transform:translateX(-50%)}
+.panel-header{
+  background:linear-gradient(135deg,#0A9E6E 0%,#077A54 100%);
+  padding-top:var(--st);flex-shrink:0
+}
+.panel-header-inner{height:var(--hh);display:flex;align-items:center;padding:0 16px;gap:12px}
+.btn-back{
+  width:40px;height:40px;background:rgba(255,255,255,0.2);
+  border:1.5px solid rgba(255,255,255,0.3);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;font-size:20px;color:#fff;
+  -webkit-appearance:none;text-decoration:none
+}
+.btn-back:active{background:rgba(255,255,255,.3)}
+.panel-title{flex:1;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.panel-action{
+  width:38px;height:38px;background:rgba(255,255,255,.15);
+  border:1.5px solid rgba(255,255,255,.25);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;-webkit-appearance:none
+}
+.panel-action:active{background:rgba(255,255,255,.25)}
+.panel-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px;padding-bottom:calc(40px + var(--sb))}
+
+/* ─── DETAIL ──────────────────────────────── */
+.detail-hero{
+  background:linear-gradient(135deg,var(--pl),#D0F0E6);
+  border-radius:var(--r);padding:22px;margin-bottom:14px;text-align:center;
+  box-shadow:var(--sh)
+}
+.detail-hero-av{margin:0 auto 12px}
+.detail-hero-name{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.detail-hero-sub{font-size:13px;color:var(--t2)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border-radius:14px;padding:13px 12px;box-shadow:var(--sh);text-align:center}
+.stat-label{font-size:11px;color:var(--t2);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.stat-val{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.detail-progress{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.dp-top{display:flex;justify-content:space-between;margin-bottom:10px}
+.dp-label{font-size:14px;font-weight:700}
+.dp-pct{font-size:15px;font-weight:800;color:var(--p)}
+.note-box{
+  background:linear-gradient(135deg,#F0FDF4,var(--pl));
+  border-radius:14px;padding:13px 15px;margin-bottom:14px;
+  display:flex;gap:10px;align-items:flex-start
+}
+.note-box span{font-size:13px;color:var(--pdd);line-height:1.5}
+
+/* ─── PROSES SECTION ──────────────────────── */
+.proses-section{
+  background:var(--card);border-radius:var(--r);padding:18px;
+  box-shadow:var(--sh);margin-bottom:14px;
+  border-left:4px solid var(--p)
+}
+.proses-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.proses-head-icon{font-size:24px}
+.proses-head-title{font-size:16px;font-weight:800;color:var(--pd)}
+.proses-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.info-box{border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:9px;align-items:center;font-size:13px;font-weight:600}
+.info-green{background:linear-gradient(135deg,var(--pl),#D0F0E6);color:var(--pdd)}
+.info-warn{background:var(--wl);color:#92400E}
+.done-box{
+  background:linear-gradient(135deg,var(--pl),#D0F0E6);
+  border-radius:14px;padding:14px;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+  font-size:14px;font-weight:700;color:var(--pd)
+}
+
+/* ─── FORM ────────────────────────────────── */
+.field{margin-bottom:16px}
+.field-label{display:block;font-size:13px;font-weight:700;color:var(--t2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px}
+.field-hint{font-size:12px;color:var(--t3);margin-top:4px}
+input[type=text],input[type=number],input[type=month],textarea,select{
+  width:100%;height:50px;border:1.5px solid var(--border2);border-radius:12px;
+  padding:0 15px;font-size:15px;font-family:inherit;background:var(--card);
+  color:var(--text);outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s,box-shadow .15s
+}
+textarea{height:80px;padding:13px 15px;resize:none;line-height:1.5}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%236B7280' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+input:focus,textarea:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3.5px var(--pl)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.estimate-box{
+  background:linear-gradient(135deg,var(--pl),#D0F0E6);
+  border-radius:12px;padding:13px 15px;margin-bottom:16px;
+  display:flex;gap:10px;align-items:center;font-size:13px;color:var(--pdd);font-weight:600
+}
+
+/* ─── BUTTONS ─────────────────────────────── */
+.btn-primary{
+  width:100%;height:54px;
+  background:linear-gradient(135deg,var(--p),var(--pd));
+  color:#fff;border:none;border-radius:15px;
+  font-size:16px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:-.2px;-webkit-appearance:none;box-shadow:0 4px 16px rgba(10,158,110,.3)
+}
+.btn-primary:active{opacity:.9;transform:scale(.99)}
+.btn-primary:disabled{background:linear-gradient(135deg,#D1D5DB,#9CA3AF);box-shadow:none;cursor:not-allowed}
+.btn-secondary{
+  width:100%;height:54px;background:var(--bg);color:var(--text);
+  border:1.5px solid var(--border2);border-radius:15px;
+  font-size:16px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;
+  -webkit-appearance:none
+}
+.btn-secondary:active{opacity:.8}
+.btn-danger{
+  width:100%;height:54px;background:var(--dl);color:var(--danger);
+  border:1.5px solid var(--dm);border-radius:15px;
+  font-size:16px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  -webkit-appearance:none
+}
+.btn-danger:active{opacity:.8}
+
+/* ─── RIWAYAT ─────────────────────────────── */
+.riwayat-list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.rwt-item{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border)}
+.rwt-item:last-child{border-bottom:none}
+.rwt-bulan{font-size:14px;font-weight:700}
+.rwt-tgl{font-size:12px;color:var(--t2);margin-top:2px}
+.rwt-amt{font-size:15px;font-weight:800;color:var(--p)}
+
+/* ─── TOAST ───────────────────────────────── */
+.toast-wrap{position:fixed;bottom:calc(var(--nh) + var(--sb) + 14px);left:50%;transform:translateX(-50%);z-index:999;pointer-events:none;width:calc(100% - 32px);max-width:380px}
+.toast{
+  background:#1F2937;color:#fff;border-radius:14px;
+  padding:14px 18px;font-size:14px;font-weight:600;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+  animation:toastIn .3s ease;display:flex;align-items:center;gap:10px
+}
+.toast-icon{font-size:20px;flex-shrink:0}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kantor-tag{display:inline-block;background:#E0E7FF;color:#3730A3;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;vertical-align:middle;letter-spacing:.3px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div class="spinner"></div><p style="font-size:14px;font-weight:500">Memuat data...</p></div></div>
+<script>
+/* ═══ CONFIG ════════════════════════════════════════════════ */
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_KEY = 'YOUR_ANON_KEY_HERE';
+
+/* ═══ SUPABASE ══════════════════════════════════════════════ */
+let sb=null;
+if(typeof window!=='undefined'&&window.supabase){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}
+
+/* ═══ HELPERS ═══════════════════════════════════════════════ */
+const MI=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+const AV_CLR=[
+  {bg:'#D1FAE5',tx:'#065F46'},{bg:'#DBEAFE',tx:'#1E40AF'},
+  {bg:'#FEF3C7',tx:'#92400E'},{bg:'#FCE7F3',tx:'#9D174D'},
+  {bg:'#E0E7FF',tx:'#3730A3'},{bg:'#FEE2E2',tx:'#991B1B'},
+  {bg:'#D1FAE5',tx:'#047857'},{bg:'#FDF4FF',tx:'#6B21A8'},
+];
+function curM(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+function fRp(n){return'Rp '+Math.round(n||0).toLocaleString('id-ID');}
+function fBln(ym){if(!ym)return'-';const[y,m]=ym.split('-');return`${MS[+m-1]} ${y}`;}
+function fBlnL(ym){if(!ym)return'-';const[y,m]=ym.split('-');return`${MI[+m-1]} ${y}`;}
+function fTgl(iso){if(!iso)return'-';return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+function parseNama(n){const idx=(n||'').indexOf(' - ');if(idx>-1)return{kantor:n.slice(0,idx),nama:n.slice(idx+3)};return{kantor:'',nama:n||''};}
+function inits(n){const{nama}=parseNama(n);return nama.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';}
+function avClrFor(n){const{nama}=parseNama(n);const c=[...(nama||'')].reduce((a,c)=>a+c.charCodeAt(0),0);return AV_CLR[c%AV_CLR.length];}
+function totDibayar(k){return(k.pembayaran||[]).reduce((s,p)=>s+p.jumlah,0);}
+function sisa(k){return Math.max(0,k.jumlah-totDibayar(k));}
+function pct(k){if(!k.jumlah)return 0;return Math.min(100,(totDibayar(k)/k.jumlah)*100);}
+function sbBln(k,b){return(k.pembayaran||[]).some(p=>p.bulan===b);}
+function isConf(){return SUPABASE_URL!=='https://YOUR_PROJECT_ID.supabase.co'&&SUPABASE_KEY!=='YOUR_ANON_KEY_HERE';}
+function av(name,cls='av-md'){const{bg,tx}=avClrFor(name);return`<div class="avatar ${cls}" style="background:${bg};color:${tx}">${inits(name)}</div>`;}
+
+/* ═══ STATE ═════════════════════════════════════════════════ */
+const S={
+  kasbon:[],view:'beranda',panel:null,selId:null,
+  lapBln:curM(),sortK:'nama',srchK:'',srchA:'',
+  loading:true,saving:false,toast:null,form:{},offline:false,
+};
+const aktif=()=>S.kasbon.filter(k=>k.status==='aktif');
+const arsip=()=>S.kasbon.filter(k=>k.status==='lunas');
+const sel=()=>S.kasbon.find(k=>k.id===S.selId)||null;
+
+/* ═══ DB ════════════════════════════════════════════════════ */
+const LS='kasbon_v2';
+function lsLoad(){try{const d=localStorage.getItem(LS);return d?JSON.parse(d):[];}catch{return[];}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S.kasbon));}catch{}}
+
+async function dbLoad(){
+  if(!isConf()||!sb){S.offline=true;return;}
+  try{
+    const{data,error}=await sb.from('kasbon').select('*').order('created_at',{ascending:false});
+    if(error)throw error;
+    S.kasbon=data.map(r=>({...r,pembayaran:Array.isArray(r.pembayaran)?r.pembayaran:[]}));
+  }catch(e){console.error(e);toast('Gagal memuat data','err');}
+}
+async function dbAdd(p){const{data,error}=await sb.from('kasbon').insert([p]).select().single();if(error)throw error;S.kasbon.unshift({...data,pembayaran:data.pembayaran||[]});return data;}
+async function dbUpd(id,p){const{data,error}=await sb.from('kasbon').update(p).eq('id',id).select().single();if(error)throw error;const i=S.kasbon.findIndex(k=>k.id===id);if(i>=0)S.kasbon[i]={...S.kasbon[i],...data,pembayaran:data.pembayaran||S.kasbon[i].pembayaran};return data;}
+async function dbDel(id){const{error}=await sb.from('kasbon').delete().eq('id',id);if(error)throw error;S.kasbon=S.kasbon.filter(k=>k.id!==id);}
+
+/* ═══ ACTIONS ═══════════════════════════════════════════════ */
+async function actAdd(f){
+  const cicilan=+f.jangka&&+f.jumlah?Math.ceil(+f.jumlah/+f.jangka):(+f.cicilan||0);
+  const kantor=(f.kantor||'').trim();
+  const namaFull=kantor?`${kantor} - ${f.nama.trim()}`:f.nama.trim();
+  const p={nama:namaFull,jumlah:+f.jumlah,cicilan,mulai:f.mulai,catatan:f.catatan||'',pembayaran:[],status:'aktif',created_at:new Date().toISOString()};
+  if(S.offline){
+    p.id='L'+Date.now();S.kasbon.unshift(p);lsSave();
+    toast('Kasbon disimpan');
+    panelClose();
+    return;
+  }
+  try{
+    S.saving=true;renderPanelC();
+    await dbAdd(p);
+    toast('Kasbon berhasil ditambahkan 🎉');
+    panelClose();
+  }catch(e){
+    toast('Gagal: '+e.message,'err');
+    S.saving=false;renderPanelC();
+  }
+}
+async function actProses(id,bulan,jumlah){
+  const k=S.kasbon.find(x=>x.id===id);if(!k)return;
+  const newP=[...(k.pembayaran||[]),{bulan,jumlah:+jumlah,tanggal:new Date().toISOString()}];
+  const tot=newP.reduce((s,p)=>s+p.jumlah,0);
+  const lunas=tot>=k.jumlah;
+  const p={pembayaran:newP,updated_at:new Date().toISOString()};
+  if(lunas){p.status='lunas';p.tanggal_lunas=new Date().toISOString();}
+  if(S.offline){
+    const i=S.kasbon.findIndex(x=>x.id===id);
+    if(i>=0)S.kasbon[i]={...S.kasbon[i],...p};
+    lsSave();
+    toast(lunas?'🎉 Lunas! Kasbon dipindah ke arsip':'Cicilan diproses ✅');
+    panelClose();
+    return;
+  }
+  try{
+    S.saving=true;renderPanelC();
+    await dbUpd(id,p);
+    toast(lunas?'🎉 Kasbon lunas! Masuk arsip':'Cicilan berhasil diproses ✅');
+    panelClose();
+  }catch(e){
+    toast('Gagal: '+e.message,'err');
+    S.saving=false;renderPanelC();
+  }
+}
+async function actEdit(id,f){
+  const kantor=(f.kantor||'').trim();
+  const namaFull=kantor&&f.nama?.trim()?`${kantor} - ${f.nama.trim()}`:(f.nama?.trim()||kantor);
+  const p={nama:namaFull,jumlah:+f.jumlah,cicilan:+f.cicilan,catatan:f.catatan||'',updated_at:new Date().toISOString()};
+  if(S.offline){const i=S.kasbon.findIndex(x=>x.id===id);if(i>=0)S.kasbon[i]={...S.kasbon[i],...p};lsSave();toast('Perubahan disimpan');S.panel='detail';renderPanelC();return;}
+  try{S.saving=true;renderPanelC();await dbUpd(id,p);toast('Perubahan disimpan ✅');S.panel='detail';S.form={};renderPanelC();}
+  catch(e){toast('Gagal: '+e.message,'err');}finally{S.saving=false;}
+}
+async function actDel(id){
+  const k=S.kasbon.find(x=>x.id===id);
+  if(S.offline){S.kasbon=S.kasbon.filter(x=>x.id!==id);lsSave();toast('Kasbon dihapus');panelClose();return;}
+  try{
+    S.saving=true;
+    await dbDel(id);
+    toast('Kasbon '+(k?.nama||'')+' dihapus');
+    panelClose();
+  }catch(e){toast('Gagal: '+e.message,'err');S.saving=false;}
+}
+
+/* ═══ UI HELPERS ════════════════════════════════════════════ */
+function toast(msg,type='ok'){
+  S.toast={msg,type};
+  const tw=document.getElementById('toast-wrap');
+  if(tw)tw.innerHTML=`<div class="toast"><span class="toast-icon">${type==='err'?'❌':'✅'}</span>${msg}</div>`;
+  clearTimeout(S._ti);S._ti=setTimeout(()=>{S.toast=null;const t=document.getElementById('toast-wrap');if(t)t.innerHTML='';},3000);
+}
+function panelClose(){
+  // Clear state immediately so render() won't re-open the panel
+  S.panel=null;S.selId=null;S.form={};S.saving=false;
+  const p=document.getElementById('active-panel');
+  if(p)p.classList.remove('open');
+  setTimeout(()=>render(),310);
+}
+function closePanel(){panelClose();}
+
+/* ═══ VIEWS ═════════════════════════════════════════════════ */
+function vBeranda(){
+  const a=aktif(),ar=arsip(),cm=curM();
+  const totSisa=a.reduce((s,k)=>s+sisa(k),0);
+  const tagihanBln=a.reduce((s,k)=>sbBln(k,cm)?s:s+Math.min(k.cicilan,sisa(k)),0);
+  const belum=a.filter(k=>!sbBln(k,cm));
+  return`
+  <div class="content-pad">
+    <div class="metrics">
+      <div class="metric-card"><div class="metric-icon">👥</div><div class="metric-label">OB aktif kasbon</div><div class="metric-value ${a.length>9?'small':''}">${a.length} orang</div></div>
+      <div class="metric-card"><div class="metric-icon">🧾</div><div class="metric-label">Total sisa hutang</div><div class="metric-value small">${fRp(totSisa)}</div></div>
+      <div class="metric-card"><div class="metric-icon">📅</div><div class="metric-label">Tagihan bulan ini</div><div class="metric-value small">${fRp(tagihanBln)}</div></div>
+      <div class="metric-card"><div class="metric-icon">✅</div><div class="metric-label">Sudah lunas</div><div class="metric-value">${ar.length} orang</div></div>
+    </div>
+    ${belum.length?`
+    <div class="alert"><div class="alert-icon">⚠️</div><div><div class="alert-title">${belum.length} kasbon belum diproses bulan ini</div><div class="alert-sub">${fBlnL(cm)}</div></div></div>
+    <p class="stitle">Perlu segera diproses</p>
+    <div class="kasbon-list">${belum.slice(0,5).map(k=>{const pn=parseNama(k.nama);return`
+    <div class="kasbon-card" data-action="open-detail" data-id="${k.id}">
+      <div class="kc-top"><div class="kc-left">${av(k.nama)}<div><div class="kc-name">${pn.kantor?`<span class="kantor-tag">${pn.kantor}</span>`:''} ${pn.nama}</div><div class="kc-sub">Cicilan ${fRp(k.cicilan)}/bln</div></div></div>
+      <div><div class="kc-sisa">${fRp(sisa(k))}</div><div class="kc-sisa-lbl">sisa hutang</div></div></div>
+      <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${pct(k)}%"></div></div></div>
+      <div class="kc-bottom"><span class="kc-pct">${Math.round(pct(k))}% lunas</span><button class="btn-proses" data-action="quick-proses" data-id="${k.id}">Proses Cicilan</button></div>
+    </div>`}).join('')}</div>`
+    :a.length===0?`<div class="empty-state"><span class="empty-emoji">💳</span><h3>Belum ada kasbon aktif</h3><p>Klik tombol <strong>+ Kasbon</strong> di atas untuk menambah data baru</p></div>`:''
+    }
+  </div>`;
+}
+
+function vKasbon(){
+  let list=aktif().filter(k=>k.nama.toLowerCase().includes((S.srchK||'').toLowerCase()));
+  if(S.sortK==='sisa')list=[...list].sort((a,b)=>sisa(b)-sisa(a));
+  else if(S.sortK==='pct')list=[...list].sort((a,b)=>pct(b)-pct(a));
+  else list=[...list].sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+  const cm=curM();
+  return`
+  <div class="content-pad">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" placeholder="Cari nama OB..." value="${S.srchK||''}" oninput="S.srchK=this.value;renderC()"></div>
+    <div class="filter-row">
+      <button class="filter-btn ${S.sortK==='nama'?'active':''}" data-action="sort" data-sort="nama">Nama A–Z</button>
+      <button class="filter-btn ${S.sortK==='sisa'?'active':''}" data-action="sort" data-sort="sisa">Sisa Terbesar</button>
+      <button class="filter-btn ${S.sortK==='pct'?'active':''}" data-action="sort" data-sort="pct">Progres</button>
+    </div>
+    ${list.length===0?`<div class="empty-state"><span class="empty-emoji">${S.srchK?'🔍':'💳'}</span><h3>${S.srchK?'Tidak ditemukan':'Belum ada kasbon'}</h3><p>${S.srchK?'Coba kata kunci lain':'Tambah kasbon lewat tombol di atas'}</p></div>`
+    :`<div class="kasbon-list">${list.map(k=>{const done=sbBln(k,cm);const pn=parseNama(k.nama);return`
+    <div class="kasbon-card" data-action="open-detail" data-id="${k.id}">
+      <div class="kc-top"><div class="kc-left">${av(k.nama)}<div><div class="kc-name">${pn.kantor?`<span class="kantor-tag">${pn.kantor}</span>`:''} ${pn.nama}</div><div class="kc-sub">Cicilan ${fRp(k.cicilan)}/bln · ${k.pembayaran.length}× dibayar</div></div></div>
+      <div><div class="kc-sisa">${fRp(sisa(k))}</div><div class="kc-sisa-lbl">sisa hutang</div></div></div>
+      <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${pct(k)}%"></div></div></div>
+      <div class="kc-bottom"><span class="kc-pct">${Math.round(pct(k))}% dari ${fRp(k.jumlah)}</span>
+      ${done?`<span class="badge badge-green">✅ Bln ini</span>`:`<button class="btn-proses" data-action="quick-proses" data-id="${k.id}">Proses Cicilan</button>`}
+      </div></div>`;}).join('')}</div>`}
+  </div>`;
+}
+
+function vLaporan(){
+  const b=S.lapBln,sm=S.kasbon;
+  const trx=sm.flatMap(k=>(k.pembayaran||[]).filter(p=>p.bulan===b).map(p=>({...p,nama:k.nama})));
+  const total=trx.reduce((s,t)=>s+t.jumlah,0);
+  const cm=curM(),a=aktif();
+  const blmP=a.filter(k=>!sbBln(k,b));
+  const est=blmP.reduce((s,k)=>s+Math.min(k.cicilan,sisa(k)),0);
+  return`
+  <div class="content-pad">
+    <div class="month-picker"><span style="font-size:20px">📅</span><input type="month" value="${b}" onchange="S.lapBln=this.value;renderC()"></div>
+    <div class="metrics" style="margin-bottom:18px">
+      <div class="metric-card"><div class="metric-icon">💰</div><div class="metric-label">Total pemotongan</div><div class="metric-value small">${fRp(total)}</div></div>
+      <div class="metric-card"><div class="metric-icon">👥</div><div class="metric-label">OB diproses</div><div class="metric-value">${trx.length} orang</div></div>
+      ${b===cm?`<div class="metric-card"><div class="metric-icon">⏳</div><div class="metric-label">Belum diproses</div><div class="metric-value">${blmP.length} orang</div></div>
+      <div class="metric-card"><div class="metric-icon">📋</div><div class="metric-label">Estimasi tagihan</div><div class="metric-value small">${fRp(est)}</div></div>`:''}
+    </div>
+    <p class="stitle">Rincian — ${fBlnL(b)}</p>
+    ${trx.length===0?`<div class="empty-state"><span class="empty-emoji">📊</span><h3>Tidak ada transaksi</h3><p>Belum ada cicilan diproses pada ${fBlnL(b)}</p></div>`:`
+    <div class="trx-list">
+      ${trx.map(t=>`<div class="trx-item"><div style="display:flex;align-items:center;gap:10px">${av(t.nama,'av-sm')}<div><div class="trx-name">${t.nama}</div><div class="trx-date">${fTgl(t.tanggal)}</div></div></div><div class="trx-amount">- ${fRp(t.jumlah)}</div></div>`).join('')}
+      <div class="trx-footer"><span class="trx-total-lbl">💰 Total bulan ini</span><span class="trx-total-val">${fRp(total)}</span></div>
+    </div>`}
+    ${blmP.length&&b===cm?`<p class="stitle" style="margin-top:18px">⏳ Belum diproses</p>
+    <div class="trx-list">${blmP.map(k=>`<div class="trx-item"><div style="display:flex;align-items:center;gap:10px">${av(k.nama,'av-sm')}<div class="trx-name">${k.nama}</div></div><span class="badge badge-warn">${fRp(Math.min(k.cicilan,sisa(k)))}</span></div>`).join('')}</div>`:''}
+  </div>`;
+}
+
+function vArsip(){
+  let list=arsip().filter(k=>k.nama.toLowerCase().includes((S.srchA||'').toLowerCase())).reverse();
+  return`
+  <div class="content-pad">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" placeholder="Cari nama OB..." value="${S.srchA||''}" oninput="S.srchA=this.value;renderC()"></div>
+    ${list.length===0?`<div class="empty-state"><span class="empty-emoji">📦</span><h3>${S.srchA?'Tidak ditemukan':'Arsip kosong'}</h3><p>OB yang sudah lunas otomatis masuk ke sini</p></div>`
+    :`<div class="kasbon-list">${list.map(k=>`
+    <div class="arsip-card">
+      <div class="arsip-info">${av(k.nama)}<div class="arsip-detail"><div class="arsip-name">${k.nama}</div><div class="arsip-sub">${fRp(k.jumlah)} · ${k.pembayaran.length} cicilan · Lunas ${fTgl(k.tanggal_lunas)}</div></div></div>
+      <span class="badge badge-green" style="flex-shrink:0;margin-right:6px">✅ Lunas</span>
+      <button class="btn-icon" data-action="hapus-arsip" data-id="${k.id}" title="Hapus dari arsip">🗑️</button>
+    </div>`).join('')}</div>`}
+  </div>`;
+}
+
+/* ═══ PANELS ════════════════════════════════════════════════ */
+function pTambah(){
+  const f=S.form||{};
+  const j=+f.jumlah||0,jk=+f.jangka||0;
+  const cc=jk&&j?Math.ceil(j/jk):(+f.cicilan||0);
+  const est=cc&&j?Math.ceil(j/cc):0;
+  const valid=f.nama?.trim()&&j>0&&cc>0;
+  return`
+  <div class="panel-header"><div class="panel-header-inner">
+    <button class="btn-back" data-action="close-panel">←</button>
+    <span class="panel-title">Tambah Kasbon Baru</span>
+  </div></div>
+  <div class="panel-content">
+    <div class="field"><label class="field-label">🏢 Kantor / Cabang</label><input type="text" placeholder="contoh: Pusat 1, Cabang Selatan..." value="${f.kantor||''}" oninput="S.form.kantor=this.value"><span class="field-hint">Akan muncul sebagai prefix nama, misal: Pusat 1 - Budi</span></div>
+    <div class="field"><label class="field-label">👤 Nama OB</label><input type="text" placeholder="Nama lengkap OB" value="${f.nama||''}" oninput="S.form.nama=this.value;syncEst()"></div>
+    <div class="field"><label class="field-label">💰 Jumlah Kasbon (Rp)</label><input type="number" placeholder="1500000" value="${f.jumlah||''}" inputmode="numeric" oninput="S.form.jumlah=this.value;syncEst()"></div>
+    <div class="field-row">
+      <div class="field"><label class="field-label">📆 Jangka (bulan)</label><input type="number" id="f-jangka" placeholder="3" value="${f.jangka||''}" inputmode="numeric" oninput="S.form.jangka=this.value;S.form.cicilan='';syncEst()"><span class="field-hint">Isi untuk hitung otomatis</span></div>
+      <div class="field"><label class="field-label">💵 Cicilan/Bulan (Rp)</label><input type="number" id="f-cicilan" placeholder="otomatis" value="${jk&&j?Math.ceil(j/jk):(f.cicilan||'')}" inputmode="numeric" oninput="S.form.cicilan=this.value;S.form.jangka='';syncEst()"></div>
+    </div>
+    <div class="field"><label class="field-label">📅 Mulai Bulan</label><input type="month" value="${f.mulai||curM()}" onchange="S.form.mulai=this.value"></div>
+    <div class="field"><label class="field-label">📝 Catatan (opsional)</label><input type="text" placeholder="biaya darurat, keperluan kasbon..." value="${f.catatan||''}" oninput="S.form.catatan=this.value"></div>
+    <div id="est-box">${est?`<div class="estimate-box"><span>💡</span>Estimasi lunas dalam <strong>&nbsp;${est} bulan&nbsp;</strong> · cicilan ${fRp(cc)}/bln</div>`:''}</div>
+    ${f.kantor&&f.nama?`<div class="estimate-box" style="background:linear-gradient(135deg,#EEF2FF,#E0E7FF)"><span>👤</span>Akan tersimpan sebagai: <strong>&nbsp;${(f.kantor||'').trim()} - ${(f.nama||'').trim()}</strong></div>`:''}
+    <button class="btn-primary" ${valid?'':'disabled'} data-action="submit-tambah">${S.saving?'⏳ Menyimpan...':'💾 Simpan Kasbon'}</button>
+  </div>`;
+}
+
+function pDetail(){
+  const k=sel();if(!k)return'';
+  const d=totDibayar(k),si=sisa(k),pc=pct(k),cm=curM(),done=sbBln(k,cm);
+  const f=S.form&&Object.keys(S.form).length?S.form:{bulan:cm,jumlah:Math.min(k.cicilan,si)};
+  const proJ=+(f.jumlah||0);
+  const{bg,tx}=avClrFor(k.nama);
+  const pn=parseNama(k.nama);
+  return`
+  <div class="panel-header"><div class="panel-header-inner">
+    <button class="btn-back" data-action="close-panel">←</button>
+    <span class="panel-title">${pn.nama}</span>
+    <button class="panel-action" data-action="open-edit" title="Edit">✏️</button>
+  </div></div>
+  <div class="panel-content">
+    <div class="detail-hero">
+      <div class="avatar av-lg detail-hero-av" style="background:${bg};color:${tx};margin:0 auto 12px">${inits(k.nama)}</div>
+      ${pn.kantor?`<div style="margin-bottom:6px"><span class="kantor-tag" style="font-size:12px;padding:3px 10px">${pn.kantor}</span></div>`:''}
+      <div class="detail-hero-name">${pn.nama}</div>
+      <div class="detail-hero-sub">📅 Kasbon sejak ${fBlnL(k.mulai)} · Cicilan ${fRp(k.cicilan)}/bln</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-val">${fRp(k.jumlah)}</div></div>
+      <div class="stat-card"><div class="stat-label">Dibayar</div><div class="stat-val" style="color:var(--p)">${fRp(d)}</div></div>
+      <div class="stat-card"><div class="stat-label">Sisa</div><div class="stat-val" style="color:var(--danger)">${fRp(si)}</div></div>
+    </div>
+    <div class="detail-progress">
+      <div class="dp-top"><span class="dp-label">📊 Progres Pelunasan</span><span class="dp-pct">${Math.round(pc)}%</span></div>
+      <div class="progress-track" style="height:12px"><div class="progress-fill" style="width:${pc}%"></div></div>
+    </div>
+    ${k.catatan?`<div class="note-box"><span style="font-size:18px;flex-shrink:0">📝</span><span>${k.catatan}</span></div>`:''}
+    ${done?`<div class="done-box"><span style="font-size:22px">✅</span>Cicilan ${fBlnL(cm)} sudah diproses.</div>`
+    :si>0?`
+    <div class="proses-section">
+      <div class="proses-head"><span class="proses-head-icon">💵</span><span class="proses-head-title">Proses Cicilan Bulan Ini</span></div>
+      <div class="proses-fields">
+        <div class="field" style="margin-bottom:0"><label class="field-label">Bulan</label><input type="month" value="${f.bulan||cm}" onchange="S.form.bulan=this.value;renderPanelC()"></div>
+        <div class="field" style="margin-bottom:0"><label class="field-label">Jumlah (Rp)</label><input type="number" value="${f.jumlah||Math.min(k.cicilan,si)}" inputmode="numeric" oninput="S.form.jumlah=this.value;renderPanelC()"><span class="field-hint">Sisa: ${fRp(si)}</span></div>
+      </div>
+      ${proJ>=si&&proJ>0?`<div class="info-box info-green"><span style="font-size:20px">🎉</span>Setelah diproses kasbon ini akan <strong>&nbsp;LUNAS&nbsp;</strong> dan masuk arsip!</div>`:''}
+      <button class="btn-primary" ${proJ>0?'':'disabled'} data-action="konfirmasi-cicilan">${S.saving?'⏳ Memproses...':'✅ Konfirmasi Pemotongan'}</button>
+    </div>`:''}
+    <p class="stitle">Riwayat Pembayaran (${k.pembayaran.length}×)</p>
+    ${k.pembayaran.length===0?`<p style="font-size:14px;color:var(--t2);margin-bottom:14px">Belum ada pembayaran.</p>`:`
+    <div class="riwayat-list">${[...k.pembayaran].reverse().map(p=>`<div class="rwt-item"><div><div class="rwt-bulan">${fBlnL(p.bulan)}</div><div class="rwt-tgl">${fTgl(p.tanggal)}</div></div><div class="rwt-amt">💚 ${fRp(p.jumlah)}</div></div>`).join('')}</div>`}
+    <button class="btn-danger" data-action="hapus-kasbon" data-id="${k.id}">🗑️ Hapus Data Kasbon Ini</button>
+  </div>`;
+}
+
+function pEdit(){
+  const k=sel();if(!k)return'';
+  const pn=parseNama(k.nama);
+  const f=S.form&&Object.keys(S.form).length?S.form:{kantor:pn.kantor,nama:pn.nama,jumlah:k.jumlah,cicilan:k.cicilan,catatan:k.catatan||''};
+  return`
+  <div class="panel-header"><div class="panel-header-inner">
+    <button class="btn-back" data-action="back-to-detail">←</button>
+    <span class="panel-title">Edit Kasbon</span>
+  </div></div>
+  <div class="panel-content">
+    <div class="field"><label class="field-label">🏢 Kantor / Cabang</label><input type="text" value="${f.kantor||''}" placeholder="Pusat 1, Cabang Selatan..." oninput="S.form.kantor=this.value"></div>
+    <div class="field"><label class="field-label">👤 Nama OB</label><input type="text" value="${f.nama||''}" oninput="S.form.nama=this.value"></div>
+    <div class="field"><label class="field-label">💰 Jumlah Kasbon (Rp)</label><input type="number" value="${f.jumlah||''}" inputmode="numeric" oninput="S.form.jumlah=this.value"></div>
+    <div class="field"><label class="field-label">💵 Cicilan per Bulan (Rp)</label><input type="number" value="${f.cicilan||''}" inputmode="numeric" oninput="S.form.cicilan=this.value"></div>
+    <div class="field"><label class="field-label">📝 Catatan</label><input type="text" value="${f.catatan||''}" placeholder="opsional" oninput="S.form.catatan=this.value"></div>
+    <button class="btn-primary" data-action="submit-edit">${S.saving?'⏳ Menyimpan...':'💾 Simpan Perubahan'}</button>
+  </div>`;
+}
+
+/* ═══ RENDER ════════════════════════════════════════════════ */
+function renderC(){
+  const w=document.getElementById('mc');if(!w)return;
+  if(S.view==='beranda')w.innerHTML=vBeranda();
+  else if(S.view==='kasbon')w.innerHTML=vKasbon();
+  else if(S.view==='laporan')w.innerHTML=vLaporan();
+  else if(S.view==='arsip')w.innerHTML=vArsip();
+  navSync();
+}
+function renderPanelC(){
+  const p=document.getElementById('active-panel');if(!p)return;
+  if(S.panel==='tambah')p.innerHTML=pTambah();
+  else if(S.panel==='detail')p.innerHTML=pDetail();
+  else if(S.panel==='edit')p.innerHTML=pEdit();
+}
+function navSync(){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===S.view));
+  const belum=aktif().filter(k=>!sbBln(k,curM())).length;
+  document.querySelectorAll('.nav-badge').forEach(b=>{if(b.dataset.tab==='kasbon'){b.textContent=belum||'';b.style.display=belum?'block':'none';}});
+}
+function syncEst(){
+  const f=S.form||{},j=+f.jumlah||0,jk=+f.jangka||0;
+  const cc=jk&&j?Math.ceil(j/jk):(+f.cicilan||0);
+  const est=cc&&j?Math.ceil(j/cc):0;
+  const eb=document.getElementById('est-box');
+  if(eb)eb.innerHTML=est?`<div class="estimate-box"><span>💡</span>Estimasi lunas dalam <strong>&nbsp;${est} bulan&nbsp;</strong> · cicilan ${fRp(cc)}/bln`:'';
+  const ci=document.getElementById('f-cicilan');if(ci&&jk&&j)ci.value=Math.ceil(j/jk);
+  const sb=document.querySelector('[data-action=submit-tambah]');
+  if(sb){const valid=f.nama?.trim()&&j>0&&cc>0;sb.disabled=!valid;}
+}
+
+function render(){
+  const app=document.getElementById('app');
+  const cm=curM(),a=aktif();
+  const belum=a.filter(k=>!sbBln(k,cm)).length;
+  app.innerHTML=`
+    ${S.offline?`<div class="offline-banner"><span>📵</span>Mode offline — atur Supabase untuk sinkronisasi antar perangkat</div>`:''}
+    <div class="header">
+      <div class="header-inner">
+        <div class="header-logo">💳</div>
+        <div class="header-title"><h1>Kasbon OB</h1><p>Pencatatan kasbon office boy</p></div>
+        <button class="btn-add" data-action="open-tambah">＋ Kasbon</button>
+      </div>
+    </div>
+    <div class="content" id="mc"></div>
+    <div class="bottom-nav"><div class="bottom-nav-inner">
+      ${[
+        {v:'beranda',e:'🏠',l:'Beranda'},
+        {v:'kasbon',e:'💳',l:'Kasbon'},
+        {v:'laporan',e:'📊',l:'Laporan'},
+        {v:'arsip',e:'📦',l:'Arsip'},
+      ].map(t=>`<button class="nav-item ${S.view===t.v?'active':''}" data-action="nav" data-view="${t.v}">
+        <span class="nav-emoji">${t.e}</span>
+        <span class="nav-label">${t.l}</span>
+        <span class="nav-badge" data-tab="${t.v}" style="display:${t.v==='kasbon'&&belum?'block':'none'}">${t.v==='kasbon'?belum:''}</span>
+      </button>`).join('')}
+    </div></div>
+    <div class="panel" id="active-panel"></div>
+    <div id="toast-wrap" class="toast-wrap"></div>`;
+  renderC();
+  if(S.panel){
+    renderPanelC();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=document.getElementById('active-panel');if(p)p.classList.add('open');}));
+  }
+}
+
+/* ═══ EVENTS ════════════════════════════════════════════════ */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-action]');if(!el)return;
+  const a=el.dataset.action,id=el.dataset.id;
+
+  if(a==='nav'){e.preventDefault();S.view=el.dataset.view;renderC();return;}
+  if(a==='open-tambah'){S.panel='tambah';S.form={mulai:curM()};render();return;}
+  if(a==='open-detail'){S.panel='detail';S.selId=id;const k=S.kasbon.find(x=>x.id===id);S.form={bulan:curM(),jumlah:k?Math.min(k.cicilan,sisa(k)):0};render();return;}
+  if(a==='quick-proses'){e.stopPropagation();S.panel='detail';S.selId=id;const k=S.kasbon.find(x=>x.id===id);S.form={bulan:curM(),jumlah:k?Math.min(k.cicilan,sisa(k)):0};render();return;}
+  if(a==='open-edit'){S.panel='edit';const k=sel();if(k){const pn=parseNama(k.nama);S.form={kantor:pn.kantor,nama:pn.nama,jumlah:k.jumlah,cicilan:k.cicilan,catatan:k.catatan||''};}renderPanelC();return;}
+  if(a==='back-to-detail'){S.panel='detail';S.form={bulan:curM()};renderPanelC();return;}
+  if(a==='close-panel'){const p=document.getElementById('active-panel');if(p)p.classList.remove('open');setTimeout(()=>{S.panel=null;S.selId=null;S.form={};renderC();},300);return;}
+  if(a==='sort'){S.sortK=el.dataset.sort;renderC();return;}
+
+  if(a==='submit-tambah'){
+    const f=S.form||{},j=+f.jumlah||0,jk=+f.jangka||0;
+    const cc=jk&&j?Math.ceil(j/jk):(+f.cicilan||0);
+    if(!f.nama?.trim()||!j||!cc){toast('Lengkapi semua field wajib','err');return;}
+    await actAdd({...f,cicilan:cc});return;
+  }
+  if(a==='konfirmasi-cicilan'){
+    const k=sel();if(!k)return;
+    const f=S.form||{},b=f.bulan||curM(),jml=+(f.jumlah||Math.min(k.cicilan,sisa(k)));
+    if(!jml||jml<=0){toast('Masukkan jumlah pemotongan','err');return;}
+    if(sbBln(k,b)&&!confirm(`${fBlnL(b)} sudah pernah diproses. Tetap lanjutkan?`))return;
+    await actProses(k.id,b,jml);return;
+  }
+  if(a==='submit-edit'){
+    const k=sel();if(!k)return;const f=S.form||{};
+    if(!+f.jumlah||!+f.cicilan){toast('Jumlah & cicilan wajib diisi','err');return;}
+    if(!f.nama?.trim()&&!f.kantor?.trim()){toast('Nama OB wajib diisi','err');return;}
+    await actEdit(k.id,f);return;
+  }
+  if(a==='hapus-kasbon'){
+    const k=sel()||S.kasbon.find(x=>x.id===id);
+    if(!confirm(`Yakin hapus kasbon ${k?.nama||''}? Data tidak bisa dikembalikan.`))return;
+    await actDel(id||k.id);return;
+  }
+  if(a==='hapus-arsip'){
+    if(!confirm('Hapus dari arsip?'))return;
+    await actDel(id);renderC();return;
+  }
+});
+
+/* ═══ REALTIME ══════════════════════════════════════════════ */
+function setupRT(){
+  if(!isConf()||!sb)return;
+  sb.channel('kasbon').on('postgres_changes',{event:'*',schema:'public',table:'kasbon'},p=>{
+    if(p.eventType==='INSERT'&&!S.kasbon.find(k=>k.id===p.new.id))S.kasbon.unshift({...p.new,pembayaran:p.new.pembayaran||[]});
+    else if(p.eventType==='UPDATE'){const i=S.kasbon.findIndex(k=>k.id===p.new.id);if(i>=0)S.kasbon[i]={...p.new,pembayaran:p.new.pembayaran||[]};}
+    else if(p.eventType==='DELETE')S.kasbon=S.kasbon.filter(k=>k.id!==p.old.id);
+    if(!S.panel)renderC();
+  }).subscribe();
+}
+
+/* ═══ BOOT ══════════════════════════════════════════════════ */
+if(typeof window.supabase==='undefined'){
+  const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  sc.onload=async()=>{
+    if(window.supabase&&isConf()){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}
+    else{S.offline=true;S.kasbon=lsLoad();}
+    S.loading=false;render();setupRT();
+  };
+  sc.onerror=()=>{S.offline=true;S.kasbon=lsLoad();S.loading=false;render();};
+  document.head.appendChild(sc);
+}else{
+  (async()=>{
+    if(isConf()&&sb){await dbLoad();}else{S.offline=true;S.kasbon=lsLoad();}
+    S.loading=false;render();setupRT();
+  })();
+}
+</script>
+</body>
+</html>
